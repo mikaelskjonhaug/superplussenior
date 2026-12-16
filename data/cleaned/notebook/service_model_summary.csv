@@ -1,0 +1,13 @@
+outcome,outcome_label,access_measure,access_label,n,r_squared,adjusted_r_squared,rmse,standard_errors
+observed_arrivals_per_stop_per_day,Arrivals per stop per service day,quarter_mile_10_minute_service_population_coverage_pct_2026,Population near 10-minute service (+10 points),236,0.1441336216589887,0.13306638400802728,42.49154890116848,HC3
+observed_arrivals_per_stop_per_day,Arrivals per stop per service day,quarter_mile_10_minute_service_coverage_pct_2026,Tract area near 10-minute service (+10 points),236,0.13377635885965544,0.12257519108628889,42.7478813675345,HC3
+observed_arrivals_per_stop_per_day,Arrivals per stop per service day,quarter_mile_15_minute_service_population_coverage_pct_2026,Population near 15-minute service (+10 points),236,0.11332963234835558,0.10186406724941188,43.24945873059474,HC3
+observed_arrivals_per_stop_per_day,Arrivals per stop per service day,quarter_mile_15_minute_service_coverage_pct_2026,Tract area near 15-minute service (+10 points),236,0.10504585042378423,0.09347316745512624,43.45101964602999,HC3
+observed_arrivals_per_stop_per_day,Arrivals per stop per service day,mean_stops_per_sqmi,Stops per square mile (+10),236,0.024258817885494,0.011641475013323577,45.369803350797014,HC3
+observed_arrivals_per_stop_per_day,Arrivals per stop per service day,mean_stops_per_1000_residents,"Stops per 1,000 residents (+1)",236,0.022889558672812504,0.010254509862547057,45.40162595052838,HC3
+on_time_pct,Arrivals within the schedule-adherence window (%),quarter_mile_10_minute_service_population_coverage_pct_2026,Population near 10-minute service (+10 points),236,0.032866969372044585,0.020360938803579587,6.419970854201142,HC3
+on_time_pct,Arrivals within the schedule-adherence window (%),quarter_mile_10_minute_service_coverage_pct_2026,Tract area near 10-minute service (+10 points),236,0.03998557100486888,0.027571591319586974,6.396300055740846,HC3
+on_time_pct,Arrivals within the schedule-adherence window (%),quarter_mile_15_minute_service_population_coverage_pct_2026,Population near 15-minute service (+10 points),236,0.03243141314026399,0.019919750379146617,6.421416334536476,HC3
+on_time_pct,Arrivals within the schedule-adherence window (%),quarter_mile_15_minute_service_coverage_pct_2026,Tract area near 15-minute service (+10 points),236,0.04708890755089934,0.03476678135543676,6.372592375563653,HC3
+on_time_pct,Arrivals within the schedule-adherence window (%),mean_stops_per_sqmi,Stops per square mile (+10),236,0.021742372293038326,0.009092489176137919,6.456788634599013,HC3
+on_time_pct,Arrivals within the schedule-adherence window (%),mean_stops_per_1000_residents,"Stops per 1,000 residents (+1)",236,0.029584663988071802,0.0170361898155037,6.4308558387081876,HC3

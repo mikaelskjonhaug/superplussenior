@@ -1,0 +1,135 @@
+{
+  "notebook": "notebooks/sf_income_and_arrival_analysis.ipynb",
+  "builders": [
+    {
+      "path": "data_cleaning/build_dataset.py",
+      "sha256": "b5af09032df542f26f2c4a89b56ff7f34ba5d5d0decd0d0a5bf6564a5f841bfd"
+    },
+    {
+      "path": "data_cleaning/prepare_analysis.py",
+      "sha256": "5e86653f1eb36394a829012d65f7567ef7b789e04abcafb52d3af829089849fb"
+    }
+  ],
+  "text_line_endings": "LF for CSV and JSON",
+  "files": [
+    {
+      "path": "data/cleaned/notebook/analysis_metadata.json",
+      "bytes": 1617,
+      "sha256": "f65a1bf974352a25a0f1ade9e90ecc294d51baf86d4754b05638efd7d8fac777"
+    },
+    {
+      "path": "data/cleaned/notebook/arrival_difference_map.parquet",
+      "bytes": 291124,
+      "sha256": "ec6a09e7b943c28aa8bd95dbcfedd9d926e6e962ead549c3b4f35d925ac82ffd",
+      "rows": 244
+    },
+    {
+      "path": "data/cleaned/notebook/cleaning_audit.csv",
+      "bytes": 6758,
+      "sha256": "b458bb41457c7b66bac190f7d4662475aed30989a78ae88eef01aeecf90a6c7c",
+      "rows": 55
+    },
+    {
+      "path": "data/cleaned/notebook/geography_kl_ks_summary.csv",
+      "bytes": 520,
+      "sha256": "b998c4453640963964142edbc0ec9332eb4d739027c340aec6463471a5bbf37b",
+      "rows": 2
+    },
+    {
+      "path": "data/cleaned/notebook/per_tract_kl_ks_results.csv",
+      "bytes": 52812,
+      "sha256": "47c654e94316238c3ebeb2e779f155517da44aa520e0b05e9611e6558b66e448",
+      "rows": 237
+    },
+    {
+      "path": "data/cleaned/notebook/per_tract_monthly_shares.csv",
+      "bytes": 1143210,
+      "sha256": "16f1f89d091eef6ad2202b033568dfd187424f33fa7f77cab0ac987a5d1f8a4e",
+      "rows": 11850
+    },
+    {
+      "path": "data/cleaned/notebook/per_zip_kl_ks_results.csv",
+      "bytes": 5915,
+      "sha256": "d62a2e6a17183c89fd45f7d007f4c21d0699b9b6659c63717af595b6914d43a6",
+      "rows": 27
+    },
+    {
+      "path": "data/cleaned/notebook/per_zip_monthly_shares.csv",
+      "bytes": 121208,
+      "sha256": "db8f305d1e6b9974d9ca9899a4344c1d558d3ffc95fd7ad6d8aa4b2fa5e5526c",
+      "rows": 1350
+    },
+    {
+      "path": "data/cleaned/notebook/population_sensitivity_coefficients.csv",
+      "bytes": 4853,
+      "sha256": "18b15d6dc9fc5030084c734fd6d7849de01673e894f82cc5e42e1dfad1d8361f",
+      "rows": 16
+    },
+    {
+      "path": "data/cleaned/notebook/selected_tract_monthly_cdf.csv",
+      "bytes": 5281,
+      "sha256": "e74e4a205b2c64f3d704550c88ce4eceeb65286345749f802fe09a352e254b66",
+      "rows": 99
+    },
+    {
+      "path": "data/cleaned/notebook/service_correlations.csv",
+      "bytes": 1275,
+      "sha256": "713dafb295e3d9ca3c41799b996d479d22bf2eda26dd78be0c379234d9d2ccb9",
+      "rows": 11
+    },
+    {
+      "path": "data/cleaned/notebook/service_model_coefficients.csv",
+      "bytes": 14385,
+      "sha256": "339786d77b8ddbf91b5145046e98e62a6d8cde8979754fae158d27b37664e551",
+      "rows": 48
+    },
+    {
+      "path": "data/cleaned/notebook/service_model_summary.csv",
+      "bytes": 2721,
+      "sha256": "0930d63906f7be447f66e8f0d44b3a49512ea710bb7690bd8281c29a2e16c823",
+      "rows": 12
+    },
+    {
+      "path": "data/cleaned/notebook/service_tract_map.parquet",
+      "bytes": 287065,
+      "sha256": "a56e0f233c4f5b779281b7dbcb1f6ea64692e5614c9e364190f107f24afd1885",
+      "rows": 244
+    },
+    {
+      "path": "data/cleaned/notebook/sf_acs_income_brackets_by_tract_year.csv",
+      "bytes": 480771,
+      "sha256": "39b3303fbe89514e7c7c194e2bada057d35835474590f4181d6af0e83242c5d8",
+      "rows": 2599
+    },
+    {
+      "path": "data/cleaned/notebook/sf_income_bracket_median_validation.csv",
+      "bytes": 200,
+      "sha256": "1a9b25506c596439eed79e722b9deb8588040de30bc304261017158a97ccff04",
+      "rows": 1
+    },
+    {
+      "path": "data/cleaned/notebook/sf_street_edges.parquet",
+      "bytes": 7122268,
+      "sha256": "694a0dc7da1aca666ab9962db9fc7e2fcf3a9a2a84270e4670fb684a1cc096c9",
+      "rows": 166688
+    },
+    {
+      "path": "data/cleaned/notebook/sf_tract_socioeconomic_table.csv",
+      "bytes": 71860,
+      "sha256": "ef55234fedf675a50167dfb9a589e9c575db710321b362aeca6e69a30530561e",
+      "rows": 244
+    },
+    {
+      "path": "data/cleaned/notebook/sf_transit_stops.parquet",
+      "bytes": 89594,
+      "sha256": "db8c9c0bf74125921b4232aa6a8e3cb01647a1de1a2be540b567bedee53452ee",
+      "rows": 2979
+    },
+    {
+      "path": "data/cleaned/notebook/tract_service_summary.csv",
+      "bytes": 64194,
+      "sha256": "ff5812fef2cc4c8ca15b84bf2564a7289dad0acb530b16f464aed2c1e53f1bf1",
+      "rows": 244
+    }
+  ]
+}

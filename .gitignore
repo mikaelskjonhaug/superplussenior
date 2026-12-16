@@ -1,0 +1,9 @@
+.DS_Store
+data/raw/511_history/
+*.zip.part
+__pycache__/
+*.py[cod]
+.venv/
+.env
+/figures/
+outputs/*

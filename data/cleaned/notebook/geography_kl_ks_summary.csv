@@ -1,0 +1,3 @@
+geography,area_count,month_count,median_monthly_kl,mean_monthly_kl,maximum_monthly_kl,median_mean_absolute_relative_gap_pct,ks_unadjusted_p_below_05_count,ks_unadjusted_p_below_05_pct,ks_bh_q_below_05_count,ks_bh_q_below_05_pct
+Census tracts,237,50,1.800297587223756e-06,6.719315484160352e-06,0.00018719937470515897,1.7849913141523395,60,25.31645569620253,31,13.080168776371307
+ZIP codes,27,50,1.2911667722201072e-05,2.326719048592912e-05,0.00016051972102460902,1.335144067396883,6,22.22222222222222,3,11.11111111111111

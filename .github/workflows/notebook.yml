@@ -1,0 +1,38 @@
+name: Notebook Run All
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run-notebook:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        cwd: [root, notebooks]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15.2"
+          cache: pip
+      - name: Install requirements
+        run: python -m pip install -r requirements.txt
+      - name: Check inputs and execute every cell
+        env:
+          MPLBACKEND: Agg
+        run: python scripts/check_notebook.py --cleaned-only --cwd ${{ matrix.cwd }}
+      - name: Test the data preparation and notebook boundary
+        run: python -m unittest discover -s tests -v
+      - name: Rebuild and execute from saved inputs
+        if: matrix.cwd == 'root'
+        env:
+          MPLBACKEND: Agg
+        run: python scripts/check_main.py

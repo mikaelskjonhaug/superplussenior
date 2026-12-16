@@ -1,0 +1,22 @@
+check,setting,result,n
+volume cutoff (% of typical),40,"months failing the volume check: 2024-11, 2024-12, 2025-01, 2025-02",
+volume cutoff (% of typical),50,"months failing the volume check: 2024-11, 2024-12, 2025-01, 2025-02",
+volume cutoff (% of typical),60,"months failing the volume check: 2024-11, 2024-12, 2025-01, 2025-02",
+volume cutoff (% of typical),70,"months failing the volume check: 2024-11, 2024-12, 2025-01, 2025-02",
+volume cutoff (% of typical),80,"months failing the volume check: 2024-11, 2024-12, 2025-01, 2025-02",
+minimum population: poverty_rate vs on_time_pct,0,-0.19,236.0
+minimum population: median_household_income vs observed_arrivals_per_stop_per_day,0,-0.161,236.0
+minimum population: poverty_rate vs on_time_pct,250,-0.176,234.0
+minimum population: median_household_income vs observed_arrivals_per_stop_per_day,250,-0.16,234.0
+minimum population: poverty_rate vs on_time_pct,500,-0.175,233.0
+minimum population: median_household_income vs observed_arrivals_per_stop_per_day,500,-0.165,233.0
+minimum population: poverty_rate vs on_time_pct,1000,-0.172,232.0
+minimum population: median_household_income vs observed_arrivals_per_stop_per_day,1000,-0.158,232.0
+"top-coded income: observed_arrivals_per_stop_per_day, access_scaled",all tracts,"7.17 [5.09, 9.24]",236.0
+"top-coded income: observed_arrivals_per_stop_per_day, income_per_10k",all tracts,"-1.08 [-2.39, 0.22]",236.0
+"top-coded income: observed_arrivals_per_stop_per_day, access_scaled",without top-coded income,"7.08 [4.98, 9.18]",227.0
+"top-coded income: observed_arrivals_per_stop_per_day, income_per_10k",without top-coded income,"-0.97 [-2.43, 0.48]",227.0
+"top-coded income: on_time_pct, access_scaled",all tracts,"-0.31 [-0.73, 0.11]",236.0
+"top-coded income: on_time_pct, income_per_10k",all tracts,"0.06 [-0.17, 0.29]",236.0
+"top-coded income: on_time_pct, access_scaled",without top-coded income,"-0.33 [-0.75, 0.09]",227.0
+"top-coded income: on_time_pct, income_per_10k",without top-coded income,"0.05 [-0.20, 0.29]",227.0

@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muni Access and Reliability in San Francisco Neighborhoods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;600;700&family=Red+Hat+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script>
+  if (localStorage.theme) document.documentElement.dataset.theme = localStorage.theme;
+</script>
+<style>
+  :root {
+    --bg: #faf9f7; --text: #1f1f1f; --muted: #5d5a58; --card: #ffffff; --border: #e6dcdb;
+    --accent: #c0433f; --rule: #7a1a1a; --code: #f1eeec;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1b1b1b; --text: #ebe9e7; --muted: #a9a4a1; --card: #242423; --border: #4b2e2d;
+      --accent: #ec7a77; --rule: #7a1a1a; --code: #2d2c2b;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1b1b1b; --text: #ebe9e7; --muted: #a9a4a1; --card: #242423; --border: #4b2e2d;
+    --accent: #ec7a77; --rule: #7a1a1a; --code: #2d2c2b;
+    color-scheme: dark;
+  }
+
+  body { font: 17px/1.65 "Red Hat Text", -apple-system, "Segoe UI", Arial, sans-serif; color: var(--text); background: var(--bg); margin: 0; }
+  h1, h2, h3, nav.toc, .theme-toggle { font-family: "Red Hat Display", -apple-system, "Segoe UI", Arial, sans-serif; }
+  a { color: var(--accent); }
+
+  .site-header { color: var(--text); padding: 3rem 1.25rem 1rem; }
+  .site-header .inner { max-width: 1230px; margin: 0 auto; position: relative; }
+  .site-header h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); line-height: 1.1; margin: 0; font-weight: 600; }
+  .site-header .subtitle { color: var(--accent); font-family: "Red Hat Display", sans-serif; font-size: 1.4rem; margin: .4rem 0 1.25rem; }
+  .site-header hr { border: 0; border-top: 2px solid var(--rule); max-width: 520px; margin: 0 0 1rem; }
+  .site-header .meta { color: var(--muted); font-size: .95rem; margin: 0; }
+  .site-header .meta a { color: var(--accent); }
+  .theme-toggle { position: absolute; top: 0; right: 0; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: .35rem .85rem; font-size: .85rem; cursor: pointer; }
+  .theme-toggle:hover { border-color: var(--accent); }
+
+  .layout { display: grid; grid-template-columns: 210px minmax(0, 980px); gap: 2.5rem; justify-content: center; padding: 2rem 1.25rem 4rem; }
+  nav.toc { position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow-y: auto; font-size: .85rem; line-height: 1.4; }
+  nav.toc ul { list-style: none; margin: 0; padding: 0; }
+  nav.toc ul ul { padding-left: .9rem; margin: .2rem 0 .4rem; }
+  nav.toc li { margin: .25rem 0; }
+  nav.toc a { color: var(--muted); text-decoration: none; display: block; border-left: 2px solid transparent; padding-left: .5rem; }
+  nav.toc a:hover { color: var(--text); }
+  nav.toc a.active { color: var(--accent); font-weight: 600; border-left-color: var(--accent); }
+  nav.toc .toc-title { font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; color: var(--muted); margin-bottom: .5rem; }
+  h2, h3, figure { scroll-margin-top: 1rem; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    nav.toc { position: static; max-height: none; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
+    .theme-toggle { position: static; margin-bottom: 1rem; }
+  }
+
+  h2 { color: var(--accent); font-size: 1.85rem; font-weight: 600; margin: 3rem 0 1rem; padding-bottom: .35rem; border-bottom: 2px solid var(--rule); }
+  main > h2:first-child { margin-top: 0; }
+  h3 { font-size: 1.2rem; font-weight: 600; margin: 1.75rem 0 .5rem; }
+  figure { margin: 2rem 0; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+  iframe { display: block; width: 100%; height: 640px; border: 0; border-radius: 8px; }
+  img { display: block; width: 100%; height: auto; background: #fff; border-radius: 8px; }
+  figcaption { font-size: .9rem; color: var(--muted); margin-top: .75rem; line-height: 1.55; }
+  figcaption strong { color: var(--text); }
+  code, pre { font-size: .85rem; background: var(--code); border-radius: 4px; }
+  code { padding: .05rem .3rem; }
+  pre { padding: .9rem; overflow-x: auto; }
+  table { border-collapse: collapse; font-size: .9rem; width: 100%; }
+  td, th { border: 1px solid var(--border); padding: .4rem .65rem; text-align: left; vertical-align: top; }
+  th { background: var(--code); }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <button class="theme-toggle" type="button" aria-label="Switch between light and dark mode">Toggle theme</button>
+    <h1>Muni Access and Reliability</h1>
+    <p class="subtitle">In San Francisco Neighborhoods</p>
+    <hr>
+    <p class="meta">CP101 Final Project · Group 1 · Track B (GitHub Pages) ·
+      <a href="https://github.com/mikaelskjonhaug/superplussenior">Code repository</a></p>
+  </div>
+</header>
+
+<div class="layout">
+
+<nav class="toc" aria-label="Contents">
+  <div class="toc-title">Contents</div>
+  <ul>
+    <li><a href="#introduction">Introduction</a></li>
+    <li><a href="#maps">Interactive maps</a>
+      <ul>
+        <li><a href="#fig1">Fig. 1 · Frequent-service access</a></li>
+        <li><a href="#fig2">Fig. 2 · Schedule adherence over time</a></li>
+      </ul>
+    </li>
+    <li><a href="#charts">Charts</a>
+      <ul>
+        <li><a href="#fig3">Fig. 3 · Access vs. adherence</a></li>
+        <li><a href="#fig4">Fig. 4 · Sidewalk context</a></li>
+        <li><a href="#fig5">Fig. 5 · Income and bus stops</a></li>
+        <li><a href="#fig6">Fig. 6 · Poverty and service</a></li>
+        <li><a href="#fig7">Fig. 7 · Tract OLS models</a></li>
+        <li><a href="#fig8">Fig. 8 · ZIP vs. tract (MAUP)</a></li>
+        <li><a href="#fig9">Fig. 9 · Recorded vs. scheduled shares</a></li>
+        <li><a href="#fig10">Fig. 10 · Largest arrival-share gaps</a></li>
+      </ul>
+    </li>
+    <li><a href="#methods">Methods</a>
+      <ul>
+        <li><a href="#data-cleaning">Data cleaning and missing data</a></li>
+        <li><a href="#access-methods">Access, sidewalks, and reliability</a></li>
+        <li><a href="#socioeconomic-methods">Income, poverty, and service</a></li>
+        <li><a href="#arrival-share-methods">Recorded and scheduled arrivals</a></li>
+      </ul>
+    </li>
+    <li><a href="#findings">Findings</a>
+      <ul>
+        <li><a href="#access-findings">Physical access and sidewalk records</a></li>
+        <li><a href="#service-findings">Service quality</a></li>
+        <li><a href="#arrival-share-findings">Recorded vs. scheduled arrivals</a></li>
+      </ul>
+    </li>
+    <li><a href="#limitations">Limitations</a>
+      <ul>
+        <li><a href="#map-limitations">Interactive maps and sidewalk records</a></li>
+        <li><a href="#ols-predictive-limitations">How well does OLS predict service?</a></li>
+      </ul>
+    </li>
+    <li><a href="#final-takeaway">Final Takeaway</a></li>
+    <li><a href="#reproducibility">Reproducibility</a></li>
+    <li><a href="#ai-disclosure">AI disclosure</a></li>
+    <li><a href="#references">References</a></li>
+  </ul>
+</nav>
+
+<main>
+<h2 id="introduction">Introduction</h2>
+<h3>Motivation</h3>
+<p><strong>Post-COVID (2022–).</strong> Since the pandemic, Muni has been rebuilding service, which raises
+the question of whether that service is distributed evenly across the city.</p>
+<p><strong>Beyond basic access.</strong> Transit access is commonly measured by distance to a stop or
+whether a stop exists at all. We also consider service quality, specifically timeliness, because it may
+add insight and intersect with socioeconomic status.</p>
+<p><strong>Goal:</strong> identify which San Francisco communities may be comparatively underserved.</p>
+
+<h3>Research question</h3>
+<p><strong>How do Muni transit access and service quality vary across San Francisco census tracts, and to
+what extent are these disparities associated with neighborhood socioeconomic status?</strong></p>
+<ul>
+  <li><strong>Transit access</strong> is the estimated share of residents within a quarter mile of a Muni
+    stop with at least six scheduled weekday buses per hour from 7 to 9 AM, or roughly 10-minute service.</li>
+  <li><strong>Service quality</strong> is measured by average recorded bus arrivals per stop and the
+    percentage of arrivals on time.</li>
+  <li><strong>Socioeconomic status</strong> is evaluated using median household income and poverty rate.</li>
+</ul>
+<p>We ask whether there are measurable disparities in both transit access and service quality across
+San Francisco census tracts, and whether those disparities are associated with the socioeconomic
+characteristics of the areas being served.</p>
+
+<h2 id="maps">Interactive maps</h2>
+
+<figure id="fig1">
+  <iframe src="maps/transit_access.html" title="Figure 1: 10-minute Muni access and recorded sidewalk context" loading="lazy"></iframe>
+  <figcaption>
+    <strong>Figure 1. Frequent Muni access and recorded sidewalk context by census tract.</strong>
+    Tract shading estimates the percentage of residents within a quarter mile (about a five-minute walk)
+    of a stop with at least six scheduled weekday buses per hour from 7 to 9 AM.
+    The legend uses a continuous, unclassed 0–100% scale so that small coverage differences in
+    peripheral tracts are not hidden by class breaks. Points are the 1,199 matched 10-minute-service
+    stops displayed on the map, colored by
+    the nearest 2014 sidewalk-width record within 50 m; layers can be toggled. Hover over a tract for its
+    poverty rate and median household income. Spatial unit: 2024 census tracts (n = 244).
+    Sources: SFMTA GTFS (fall 2026); 2020 Census; DataSF Sidewalk Widths (2014); 2024 ACS 5-year estimates.
+    <a href="maps/transit_access.html">Open full screen</a>.
+  </figcaption>
+</figure>
+
+<figure id="fig2">
+  <iframe src="maps/schedule_adherence_over_time.html" title="Figure 2: Schedule adherence across San Francisco census tracts, 2022–2026" loading="lazy"></iframe>
+  <figcaption>
+    <strong>Figure 2. Schedule adherence across San Francisco census tracts, 2022–2026.</strong>
+    Use the time slider to step through years. Schedule adherence is the percentage of recorded Muni bus
+    arrivals from one minute early through four minutes late, SFMTA's schedule standard. Each year
+    combines only months that pass the citywide volume and 20-service-day quality checks; 2022 begins in
+    March and 2026 ends in September. The legend uses a continuous, unclassed 25–80% scale held constant
+    across years so colors are comparable over time. Spatial unit: 2024 census tracts.
+    Sources: 511 SF Bay historical observed arrivals; SFMTA and 511 Regional GTFS schedules.
+    <a href="maps/schedule_adherence_over_time.html">Open full screen</a>.
+  </figcaption>
+</figure>
+
+<h2 id="charts">Charts</h2>
+
+<figure id="fig3">
+  <img src="figures/access_and_quality_relationships.png" alt="Three scatter plots comparing tract stop density, scheduled bus frequency, 10-minute population coverage, and schedule adherence">
+  <figcaption>
+    <strong>Figure 3. Transit access and schedule adherence capture different tract conditions.</strong>
+    Each point is a census tract with the two plotted measures. The per-resident panel excludes five
+    special-use tracts (n = 232); the other panels use 237 tracts. Stops per 1,000 residents and
+    scheduled buses per hour are nearly unrelated (Spearman ρ = −0.09); estimated 10-minute-service
+    population coverage rises moderately with frequency (ρ = 0.47); and coverage is unrelated to
+    schedule adherence (ρ = 0.01). Sources: SFMTA GTFS (fall 2026); 511 SF Bay; 2020 Census; 2024 ACS.
+  </figcaption>
+</figure>
+
+<figure id="fig4">
+  <img src="figures/sidewalk_records_by_service_frequency.png" alt="Stacked bar chart of sidewalk record categories at frequent and other Muni stops">
+  <figcaption>
+    <strong>Figure 4. Recorded sidewalk context at frequent and other Muni stops.</strong>
+    Share of stops by the nearest 2014 sidewalk-width record. 67.9% of 10-minute-service stops and 74.0%
+    of other stops have a record on both sides of the street. "Unknown" is not treated as
+    no sidewalk. Sources: DataSF Sidewalk Widths (2014); SFMTA GTFS (fall 2026).
+  </figcaption>
+</figure>
+
+<figure id="fig5">
+  <img src="figures/tract_income_and_bus_stops.png" alt="Map of median household income by census tract with frequent and other Muni bus stops">
+  <figcaption>
+    <strong>Figure 5. Household income and Muni bus stops across San Francisco.</strong>
+    Blue shading shows 2024 median household income by census tract on a continuous, unclassed scale
+    (2024 dollars; the top of the scale is the ACS top code of $250,000+). Orange dots mark the 1,210 stops
+    with at least six scheduled weekday buses per hour from 7 to 9 AM; outlined dots mark the remaining
+    Muni bus stops. Grey tracts have no income estimate. Sources: 2024 ACS 5-year estimates; 2024 Census
+    boundaries; SFMTA GTFS (fall 2026).
+  </figcaption>
+</figure>
+
+<figure id="fig6">
+  <img src="figures/tract_service_relationships.png" alt="Two scatter plots of tract poverty rate against recorded arrivals per stop and schedule adherence">
+  <figcaption>
+    <strong>Figure 6. Poverty has little association with service quantity and a weak association with reliability.</strong>
+    Each dot is a census tract. Left: recorded 511 arrivals per active stop and service day against the
+    poverty rate (Spearman ρ = 0.08, p = 0.202). Right: schedule adherence (arrivals no more than one
+    minute early or four minutes late) against the poverty rate (ρ = −0.19, p = 0.003, n = 236).
+    Sources: 511 SF Bay observed arrivals, 2022–2026; 2024 ACS 5-year estimates.
+  </figcaption>
+</figure>
+
+<figure id="fig7">
+  <img src="figures/tract_ols_coefficients.png" alt="Coefficient plot of tract OLS models for arrivals per stop and schedule adherence">
+  <figcaption>
+    <strong>Figure 7. Service differences among tracts with similar income, poverty, and access.</strong>
+    Dots show the OLS estimates and lines show 95% confidence intervals adjusted for unequal variation
+    across tracts (HC3). A line crossing zero indicates an uncertain direction. A 10-percentage-point increase in the share of residents within a
+    quarter mile of 10-minute service is associated with 7.17 more arrivals per stop per service day
+    (5.09 to 9.24). The estimated difference in schedule adherence is −0.31 percentage points
+    (−0.73 to 0.11). Sources are 511 SF Bay, 2024 ACS, and fall 2026 SFMTA GTFS.
+    <a href="#ols-predictive-limitations">See how well these models predict service</a>.
+  </figcaption>
+</figure>
+
+<figure id="fig8">
+  <img src="figures/tract_zip_sensitivity.png" alt="Bar charts comparing census tracts and ZIP codes on recorded-versus-scheduled arrival differences">
+  <figcaption>
+    <strong>Figure 8. Geographic grouping changes the gap between recorded and scheduled arrivals (MAUP check).</strong>
+    Left: the typical area's difference between its share of recorded and scheduled citywide arrivals,
+    1.8% for census tracts versus 1.3% for ZIP codes. Right: areas flagged in the original geographic
+    comparison, which used the ordinary two-sample KS test and treated monthly samples as independent.
+    That panel is retained as a legacy MAUP comparison, not as the primary inference. Both use the same
+    50 quality-passing months from March 2022 through September 2026.
+  </figcaption>
+</figure>
+
+<figure id="fig9">
+  <img src="figures/tract-ks-kl-cdf.png" alt="Two curves for tract 305.00 showing the share of months at or below each recorded or scheduled arrival share" loading="lazy">
+  <figcaption>
+    <strong>Figure 9. Recorded and scheduled monthly arrival shares in tract 305.00.</strong>
+    Each curve shows the fraction of months at or below the arrival share on the horizontal axis.
+    At their widest gap, 40 of 50 recorded values (80%) and 15 of 50 scheduled values (30%) fell at
+    or below a share of about 0.5265% of citywide arrivals. That 50-percentage-point gap gives KS D = 0.50.
+    KS D describes the observed separation; dependence-aware inference is reported in the Methods and
+    Findings. This compares service distribution, not whether buses were early or late.
+  </figcaption>
+</figure>
+
+<figure id="fig10">
+  <img src="figures/tract-arrival-share-gaps.png" alt="Horizontal bars showing the twelve largest positive and negative recorded-minus-scheduled arrival-share gaps" loading="lazy">
+  <figcaption>
+    <strong>Figure 10. The largest average differences between recorded and scheduled arrival shares.</strong>
+    Each bar is a tract's average recorded share minus its average scheduled share across the 50 retained
+    months. The chart shows the 12 largest gaps in each direction without labeling individual tracts as
+    statistically confirmed differences. Right of zero means a larger recorded share; left means a
+    smaller recorded share. Source: 511 recorded arrivals and historical Muni schedules.
+  </figcaption>
+</figure>
+
+<h2 id="methods">Methods</h2>
+<h3>Study area</h3>
+<p>Census tracts preserve neighborhood detail that larger ZIP codes can hide. At the finer block-group
+  scale, 70 of San Francisco’s 681 areas have no Muni bus stop, and 282 have household-count margins of
+  error above 30%. Seven of 244 tracts have no stop, and the median rises from three at the block-group
+  scale to 10.5 at the tract scale. The ACS publishes income and poverty estimates at the tract and
+  block-group scales.</p>
+<p>We used an inner spatial join to place 2,959 of 2,979 Muni bus and trolleybus reference stops inside
+  2024 tract polygons. A stop needed a tract assignment to enter the summaries, so the 20 unmatched
+  stops were left out. We used EPSG:7131, a local projection in meters,
+  to measure distances, buffers, and areas.</p>
+
+<h3 id="data-cleaning">Data cleaning and missing data</h3>
+<h4 id="cleaning-and-joins">How we cleaned and joined the records</h4>
+<ul>
+  <li><strong>Recorded arrivals.</strong> We kept Muni bus and trolleybus arrivals from March 2022
+    through September 2026. We dropped skipped, canceled, and no-data events because they do not
+    represent arrivals. We required a usable observed time and location and a service date in the archive’s
+    month. One trip-date-stop record per batch prevents repeated entries from inflating counts within
+    that batch. We read both time formats used by 511 and corrected delays that wrap past midnight.</li>
+  <li><strong>Stops and tract records.</strong> We screened the regional stop file for San Francisco,
+    then assigned stops directly from their coordinates. Historic stops on a boundary receive one tract
+    code, so they enter the counts once. We summed arrivals and counted each stop and service day once
+    when combining batches. Starting with all 244 tracts in every month keeps gaps visible. We joined
+    Census data by the 11-digit tract ID, checked for duplicate IDs, and treated Census missing-value
+    codes as blanks. Rates without a usable denominator stay blank.</li>
+  <li><strong>Scheduled arrivals.</strong> We used GTFS service calendars and date exceptions to count
+    trips on the days they were scheduled to run. When the regional files lacked the Muni timetable
+    for August through December 2022, we used the September 2022 agency feed, whose calendar covers
+    those months. This keeps the timetable independent of the observed arrival counts.</li>
+</ul>
+
+<h4 id="data-quality">Which months enter the comparisons?</h4>
+<p><strong>Citywide coverage.</strong> For each month we divided citywide arrivals by the median number
+  of recorded service days across tracts. February 2023 had
+  a median of 14 days, and the next-lowest month had 23, so the 20-day cutoff falls in a gap. Among
+  months with at least 20 days, we used the median arrivals per service day as the typical volume.
+  The 70% cutoff flagged four months at 17–39% of typical volume. The next-lowest month was at 81%,
+  so cutoffs from 40% to 80% flag the same four. Arrival-share comparisons use months that pass both checks.</p>
+<p><strong>Tract coverage.</strong> Historical service and adherence summaries apply the citywide
+  volume check and require a tract to have at least 20 recorded days, an observed stop, and an arrival
+  with a usable scheduled time. A few recorded days can give a misleading picture of the month.
+  Flagged rows remain in the dataset so readers can see where coverage was sparse.</p>
+<table aria-label="Cleaning and analysis sample counts">
+  <thead><tr><th>Step</th><th>Records affected</th></tr></thead>
+  <tbody>
+    <tr><td>Complete tract-month panel</td><td>13,031 observed tract-months, no duplicate keys, plus 389 missing combinations added to make 244 tracts × 55 months = 13,420 rows.</td></tr>
+    <tr><td>Recorded arrivals</td><td>416,374,082 arrivals remain after the raw filters. Separate counts for each earlier raw-row exclusion cannot be recovered from the saved monthly checkpoints; doing so requires the original observation archives.</td></tr>
+    <tr><td>Missing scheduled time</td><td>340,713 of 416,374,082 recorded arrivals lacked a usable scheduled
+      time. The gaps occurred in 29 of 55 months and 216 of the 237 tracts with recorded arrivals.
+      December 2022 alone accounted for 114,866 of the missing times (34%). Tract 259.00 had the highest
+      share over the full period (1.22%, compared with 0.08% citywide).</td></tr>
+    <tr><td>Citywide coverage</td><td>February 2023 and November 2024–February 2025 fail the citywide
+      checks. This excludes 1,220 tract-months from arrival-share comparisons.</td></tr>
+    <tr><td>Historical service and adherence</td><td>Of 13,420 rows, 635 fail the tract coverage check and 976
+      fall in a low-volume month. Of these, 36 fail both checks. The remaining 11,845 rows feed the service measures.</td></tr>
+    <tr><td>Recorded-versus-scheduled shares</td><td>Seven tracts lack scheduled service in the retained months. The analysis uses 237 tracts × 50 months = 11,850 paired tract-months.</td></tr>
+    <tr><td>Household income</td><td>We estimated six of ten missing tract medians. The four remaining
+      gaps were in two special-use and two water-only tracts. Three had no residents. Tract 9802.00,
+      the only populated one, had 160 residents and no usable household income or poverty estimate.</td></tr>
+    <tr><td>Sidewalk widths at stops</td><td>Among 2,959 stops assigned to a tract, 508 had unknown width
+      records and one had no sidewalk segment match. All 509 remain visible in Figure 4.</td></tr>
+  </tbody>
+</table>
+<p><a href="https://github.com/mikaelskjonhaug/superplussenior/blob/main/data/cleaned/notebook/cleaning_audit.csv">Monthly cleaning counts</a>.</p>
+<p><strong>Recorded arrivals with no scheduled time.</strong> We counted these toward service volume
+  because 511 recorded the arrival. We left them out of delay and adherence calculations because
+  both times are needed to measure how early or late a bus was. This is DD-type 1, data we know are
+  missing. If times go missing more often during disruptions, adherence looks better than it was.</p>
+<p><strong>Arrivals 511 may have missed.</strong> If the feed missed an arrival, there is no row to recover.
+  We flagged months with unusually low counts or too few recorded service days. Their rows stay in the
+  dataset, and we exclude those months from comparisons because incomplete reporting can look like a
+  reduction in service. This is DD-type 2, data we don’t know are missing. Gaps too small to flag can
+  still make service look lower than it was.</p>
+<p><strong>Missing household income.</strong> Block-group income brackets gave us enough information to
+  estimate six missing tract medians. We left the other four blank because the Census had no household
+  estimate we could use to calculate a median. This is DD-type 1. The four tracts are special-use or
+  water areas, so leaving them out mostly affects places with few or no residents.</p>
+<p><strong>Missing sidewalk widths.</strong> We kept stops with unknown widths or no matching sidewalk
+  segment in separate groups. Keeping those stops in the denominator shows how much of each frequency
+  group has a usable sidewalk record. This is DD-type 1, and the 2014 records may not match today’s
+  streets (DD-type 7). Unknown widths are more common at 10-minute-service stops, so the both-sides
+  share there may be understated.</p>
+
+<h3 id="access-methods">Access, sidewalks, and reliability</h3>
+<h4><a href="#fig1">Figure 1</a> · Who lives near 10-minute Muni service?</h4>
+<p>We drew quarter-mile buffers as a rough five-minute walk to stops with six or more scheduled buses
+  per hour on weekdays from 7 to 9 AM. This is the project’s definition of high-frequency service at
+  a stop. We used fall 2026 as the reference timetable. Tract rankings of scheduled service were
+  similar to late 2022 (Spearman ρ = 0.97). We assigned each block’s 2020 Census population to its Census
+  reference point, then divided the population inside the buffers by the tract total. Tracts with zero
+  population have no coverage rate.
+  <a href="https://github.com/mikaelskjonhaug/superplussenior#cleaning-process">Reference timetable check</a>.</p>
+<p>Population coverage tells us how many people live near frequent service. A land-area measure would
+  give water and industrial land the same weight as housing. We kept land-area coverage and a
+  four-buses-per-hour threshold (15-minute service) as checks on the population and frequency choices.</p>
+
+<h4><a href="#fig2">Figure 2</a> · Where and when do buses adhere to the schedule?</h4>
+<p>For each year, we used tract-months that passed the <a href="#data-quality">coverage checks</a>.
+  We divided arrivals from one minute early through four minutes late by all recorded arrivals with
+  a usable scheduled time. Pooling the counts gives each eligible arrival the same weight. Averaging
+  the monthly percentages would give a month with few eligible records as much weight as a busy one.</p>
+
+<h4 id="spearman-methods"><a href="#fig3">Figure 3</a> · Do more stops mean better service?</h4>
+<p>Each scatterplot uses tracts with a reference stop and both plotted measures because each point needs
+  a value on both axes. The per-resident panel requires a positive population and retains small residential
+  tracts. It excludes five Census-designated special-use tracts because resident population is a poor
+  denominator for destinations such as industrial or institutional areas. That panel uses 232 tracts.
+  The other panels use 237.</p>
+<p>Spearman’s rank correlation, written ρ (rho), describes how strongly two measures move together
+  across tracts. A positive ρ means tracts ranked higher on one measure tend to rank higher on the
+  other. A negative ρ means they tend to rank lower. We use ranks so a tract with an unusually high
+  value has less influence and a steady trend can still show up if it curves.</p>
+
+<h4><a href="#fig4">Figure 4</a> · How do sidewalk records differ by stop frequency?</h4>
+<p>We searched within 50 meters to allow for coordinate offsets, choosing the closest segment on the
+  named street when available. This reduces cross-street matches near intersections. We grouped records
+  by which sides had usable widths because reported widths can vary along a segment. A matched stop with
+  no usable width goes in the unknown group. Each frequency group includes all its stops in the denominator,
+  so the stacked percentages make groups of different sizes comparable.</p>
+
+<h3 id="socioeconomic-methods">Income, poverty, and service</h3>
+<h4><a href="#fig5">Figure 5</a> · Does 10-minute service cluster in higher-income areas?</h4>
+<p>We overlaid stops on the 2024 ACS five-year income estimates to show where service corridors cross
+  tracts at different income levels. The ACS pools 2020–2024 responses, so we use it as fixed context.
+  For six missing medians, we summed the block-group income-bracket counts by tract and estimated
+  the median within the bracket containing the middle household. The map omits tracts with no residents,
+  uses grey for the populated tract with missing income, and retains the ACS’s upper category of
+  $250,000 or more because exact estimates above that threshold are unavailable.</p>
+
+<h4 id="spearman-inference"><a href="#fig6">Figure 6</a> · Is poverty related to how much service arrives or how timely it is?</h4>
+<p>The poverty rate is the share below the poverty line among people whose poverty status the 2024 ACS
+  measures (table B17001). We ranked tracts with both values, using one row per tract to avoid repeating
+  the same poverty estimate each month.</p>
+<p>The Spearman test uses the same kind of p-value as other tests. Here the starting assumption is that
+  the two rankings have no association. The p-value estimates how often we would see a ρ at least as
+  far from zero under that assumption, treating tracts as independent. With 236 tracts and possible
+  similarities between neighbors, we read it as approximate evidence. We adjusted p-values across the
+  20 income and poverty comparisons to account for testing several relationships.
+  <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html">Spearman test reference</a>.</p>
+
+<h4 id="ols-methods"><a href="#fig7">Figure 7</a> · Do those relationships hold after accounting for income and access?</h4>
+<p>We fit separate models for arrivals per active stop per service day and schedule adherence because
+  frequent arrivals and on-time arrivals describe different aspects of service. Each model uses one row
+  per tract and 236 complete records. Including access, median income, and poverty together lets us
+  compare tracts at similar access levels and capture two aspects of income. Median income describes
+  the middle household, and the poverty rate describes the share below the poverty line. The
+  coefficients report changes for 10 percentage points more
+  population coverage, $10,000 more median income, or 5 percentage points more poverty.</p>
+<p>We kept incomplete tracts in the source table. The regression requires a value for each predictor,
+  and the one service tract with missing income and poverty had no usable data for filling them in.
+  We also reran the models with published ACS medians only. The main conclusions held in that sample
+  of 230 tracts. Checks using 15-minute, land-area, stop-density, and per-resident measures show whether
+  conclusions depend on how we define access.
+  <a href="https://github.com/mikaelskjonhaug/superplussenior/blob/main/data/cleaned/notebook/model_sensitivity_checks.csv">Model sensitivity results</a>.</p>
+<p>We also repeated the service-quantity model after dividing each tract's recorded arrivals by its
+  scheduled arrivals. This schedule-normalized outcome tests whether an association reflects more service
+  being scheduled or a larger share of promised service being recorded.</p>
+<p><strong>Is a straight line adequate?</strong> A linear model assumes the same average change for a
+  10-point increase in coverage anywhere along the scale. A check for added curves (Ramsey RESET)
+  found little evidence against the straight-line fits (p = 0.72 for arrivals and p = 0.46 for adherence).
+  As a separate check, we allowed coverage to curve. For adherence, prediction error on held-out tracts
+  fell from 6.58 to 6.50 percentage points. The straight-line models remain a simple description of the
+  average associations. <a href="https://github.com/mikaelskjonhaug/superplussenior/blob/main/scripts/analyze_tract_ols.py">OLS audit</a>.</p>
+<p><strong>How uncertain are the estimates?</strong> We used HC3 confidence intervals, which allow the
+  spread of the model’s errors to differ across tracts. They still treat tracts as independent. Neighboring
+  tracts can share conditions the model leaves out, so the intervals may be too narrow.</p>
+
+<h3 id="arrival-share-methods">Recorded and scheduled arrivals</h3>
+<p>The SFMTA timetable tells us where arrivals were expected. The 511 records tell us where they were
+  recorded. KS and KL ask whether arrivals were distributed across San Francisco the way the timetable
+  predicted. We used 237 tracts with scheduled service and 50 months that passed the data checks.
+  The other tracts stay in the cleaned data and maps.
+  Shares make months with different bus volumes comparable. A share of 0.50% means 50 of every
+  10,000 citywide arrivals were in that tract.</p>
+<table aria-label="What the arrival shares and schedule adherence measure">
+  <thead><tr><th scope="col">Measure</th><th scope="col">How we calculated it</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Recorded share</th><td>Recorded arrivals in the tract divided by recorded arrivals citywide that month.</td></tr>
+    <tr><th scope="row">Scheduled share</th><td>Scheduled arrivals in the tract divided by scheduled arrivals citywide that month.</td></tr>
+    <tr><th scope="row">Schedule adherence</th><td>On-time arrivals divided by recorded arrivals with a usable scheduled time in the tract and period.</td></tr>
+  </tbody>
+</table>
+<details>
+  <summary>How we use trip IDs and clock times</summary>
+  <p>For KS and KL, every valid recorded arrival counts in its service month, regardless of how early
+    or late it was. In SFMTA’s GTFS timetable, <code>trips.txt</code> identifies each trip and
+    <code>stop_times.txt</code> supplies the planned arrival at each stop. We use those files to count
+    scheduled arrivals. <a href="https://gtfs.org/documentation/schedule/reference/#stop_timestxt">GTFS schedule reference</a>.</p>
+  <p>For schedule adherence, a 511 observation already contains both the recorded and scheduled times
+    for its trip and stop. We use the trip ID, service date, and stop ID to remove duplicates within
+    each batch. A 1:25 recorded arrival is 25 minutes late if its row says 1:00, or 5 minutes early if
+    its row says 1:30. Both fall outside the one-minute-early through four-minutes-late window.
+    <a href="https://github.com/mikaelskjonhaug/superplussenior/blob/main/data_cleaning/clean_511.py">Time and delay calculations</a>.</p>
+</details>
+
+<h4><a href="#fig8">Figure 8</a> · Does the choice of census tracts or ZIP codes change the result?</h4>
+<p>We averaged the size of each area’s monthly gap relative to its scheduled share so large mismatches
+  contribute to its score. We then used the median of those scores to describe a typical area without
+  letting a few extreme tracts or ZIP codes drive the comparison. The right panel reproduces the original
+  two-sample KS comparison across geographies. Its p-values assume independent months. We kept the
+  ZIP table separate because splitting ZIP totals into tracts would require guessing how arrivals
+  were distributed inside each ZIP code.</p>
+
+<h4><a href="#fig9">Figure 9</a> · Do recorded and scheduled shares follow different patterns across months?</h4>
+<p>Kolmogorov–Smirnov (KS) compares two lists for each tract, one with 50 recorded shares and one with
+  50 scheduled shares. The largest vertical gap between the cumulative curves is the KS statistic
+  (D). It can pick up differences in how the shares are spread out even if their averages are similar.
+  We illustrate the tract with the largest observed D because the plotted gap directly shows what KS measures.
+  <a href="#ks-worked-example">See the tract 305.00 example</a>.</p>
+<p>Kullback–Leibler (KL) divergence compares each month’s recorded and scheduled splits between the
+  tract and the rest of the city. KL is zero when those splits match and grows with the size of the
+  mismatch. We average all 50 scores so unusual months count and gaps in opposite directions do not
+  cancel. The median would describe the middle month and could hide larger differences. We bound
+  shares slightly away from zero and one so the calculation works when a share is zero.</p>
+<p>We used 49,999 bootstrap simulations to estimate the KS p-values under the assumption that both
+  lists come from the same distribution. The bootstrap keeps each month’s two shares paired and gives
+  more closely related weights to months closer together. The median correlation between adjacent
+  months’ gaps was 0.91, so we account for that connection. Politis–White estimates how long that
+  connection lasts for each tract. The median estimate was eight calendar months, which we used as
+  the main window. <a href="#ks-bootstrap-results">See the results for all five windows</a>.</p>
+
+<h4><a href="#fig10">Figure 10</a> · Where were recorded shares higher or lower than scheduled?</h4>
+<p>We averaged recorded share minus scheduled share to measure the net gap across months and give
+  each month equal weight. Positive and negative months can offset each other. The median signed gap
+  would describe the middle month and give occasional large shortfalls or surpluses less influence.
+  The chart ranks the 12 largest gaps in each direction.</p>
+
+<h2 id="findings">Findings</h2>
+<h3 id="access-findings">Physical access and sidewalk records</h3>
+<ul>
+  <li><strong>10-minute service is within a quarter mile of at least 99.99% of residents in 137 of the 241 tracts
+    with population coverage estimates.</strong> Stops follow major corridors through tracts at a range of
+    income levels. <a href="#fig1">Figure 1</a> and <a href="#fig5">Figure 5</a>.
+    <br><em>How would weekend schedules change estimated access in lower- and higher-income tracts?</em></li>
+  <li><strong>Stop counts alone say little about how often buses arrive.</strong> Stops per 1,000 residents
+    had little association with scheduled frequency (Spearman ρ = −0.09). Population coverage tracked
+    frequency more closely (ρ = 0.47) and had little association with schedule adherence (ρ = 0.01).
+    <a href="#fig3">Figure 3</a> · <a href="#spearman-methods">What Spearman ρ measures</a>.
+    <br><em>Do more stops per resident translate into shorter waits for riders at rush hour?</em></li>
+  <li><strong>Both street sides were recorded less often at 10-minute-service stops.</strong> The share was
+    67.9% at those stops and 74.0% at other stops. The comparison describes the coverage of the 2014
+    sidewalk records. <a href="#fig4">Figure 4</a>.
+    <br><em>Would a new sidewalk survey find the same gap around frequent stops?</em></li>
+</ul>
+<h3 id="service-findings">Service quality</h3>
+<ul>
+  <li><strong>Schedule adherence varied across tracts and years.</strong> The median across tracts rose
+    from 45.5% in 2022 to 52.1% in 2024 and was 50.1% through September 2026.
+    <a href="#fig2">Figure 2</a>.
+    <br><em>Would the improvement from 2022 to 2024 hold for the same routes and calendar months?</em></li>
+  <li><strong>Higher-poverty tracts tended to have slightly lower schedule adherence</strong>
+    (Spearman ρ = −0.19, p = 0.003 before adjustment and 0.035 after adjustment). The association with
+    arrivals per stop was weak (ρ = 0.08, unadjusted p = 0.202).
+    <a href="#fig6">Figure 6</a> · <a href="#spearman-inference">How to read the p-values</a>.
+    <br><em>Would the poverty–adherence pattern hold on the same routes at similar times of day?</em></li>
+  <li><strong>Tracts with greater access to 10-minute service had more recorded arrivals per stop.</strong>
+    With income and poverty held fixed, 10 percentage points more coverage was associated with about
+    7.2 more arrivals per stop per service day. After dividing recorded arrivals by scheduled arrivals,
+    the coverage estimate was −0.03 percentage points (95% CI −0.12 to 0.06). That pattern is consistent
+    with more service being scheduled in better-covered tracts. The estimated association with
+    adherence was also uncertain. <a href="#fig7">Figure 7</a>.
+    <br><em>What happens to punctuality at the same stops when more service is scheduled?</em></li>
+</ul>
+
+<h3 id="arrival-share-findings">Recorded versus scheduled arrivals</h3>
+<p><strong>The dependence-aware analysis did not confirm an individual tract after multiple-testing
+  correction.</strong> At the eight-month bootstrap window, 50 of 237 tracts had unadjusted p-values
+  below 0.05. None remained after either adjustment.</p>
+<ul>
+  <li><strong>The typical arrival-share gap depended on how we grouped the city.</strong> The gap was
+    1.8% of the scheduled share for census tracts and 1.3% for ZIP codes. <a href="#fig8">Figure 8</a>.
+    <br><em>Would grouping stops by neighborhood boundaries yield a similar gap?</em></li>
+  <li><strong>Tract 305.00</strong> had the largest observed KS gap, D = 0.50. At the eight-month bootstrap
+    window, its p-value was 0.045 before adjustment and 0.231 after the false discovery rate adjustment.
+    <a href="#fig9">Figure 9</a>.
+    <br><em>Does this difference show up across routes serving tract 305.00, or mostly on a few routes?</em></li>
+  <li><strong>Tract 105.00</strong> had the highest average KL (0.000187 nats). Its share averaged 0.597%
+    of recorded citywide arrivals and 0.666% of scheduled arrivals, or about 60 recorded versus 67
+    scheduled out of every 10,000 citywide arrivals.
+    <br><em>Which months and routes contribute most to tract 105.00’s KL score?</em></li>
+  <li><strong>The largest signed mean gaps were descriptive, not confirmed tract effects.</strong> Tract
+    332.01 averaged 0.016 percentage points above its scheduled share, while tract 615.01 averaged
+    0.074 points below. <a href="#fig10">Figure 10</a>.
+    <br><em>Would an independent record of arrivals show the same gaps in those tracts?</em></li>
+</ul>
+
+<h4 id="ks-worked-example">How to read the KS gap in tract 305.00</h4>
+<p>Each curve in <a href="#fig9">Figure 9</a> shows the fraction of months at or below a given arrival
+  share. In March 2022, the tract had 45,438 of 7,494,292 recorded arrivals citywide and 51,969 of
+  9,290,168 scheduled arrivals. Dividing gives the March values below.</p>
+<table aria-label="Three months from the recorded and scheduled arrival-share series for tract 305.00">
+  <thead><tr><th scope="col">Month</th><th scope="col">Recorded share</th><th scope="col">Scheduled share</th><th scope="col">At or below 0.5265%</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">March 2022</th><td>0.6063%</td><td>0.5594%</td><td>Neither</td></tr>
+    <tr><th scope="row">January 2023</th><td>0.4967%</td><td>0.5140%</td><td>Both</td></tr>
+    <tr><th scope="row">November 2023</th><td>0.5059%</td><td>0.5279%</td><td>Recorded only</td></tr>
+  </tbody>
+</table>
+<p>Across all 50 months, the recorded share was at or below about 0.5265% in 40 months (80%). The
+  scheduled share was at or below that cutoff in 15 months (30%). The largest gap between the curves
+  is therefore 50 percentage points, giving D = 0.50. The largest difference in arrival share within a
+  single month was 0.0469 percentage points, in March 2022.</p>
+
+<h4 id="ks-bootstrap-results">How the results changed with the bootstrap window</h4>
+<table aria-label="Counts of tracts flagged by the paired KS test at each bootstrap window">
+  <thead><tr><th scope="col">Bootstrap window</th><th scope="col">Unadjusted p &lt; 0.05</th><th scope="col">After 5% false discovery rate adjustment</th><th scope="col">Holm-adjusted p &lt; 0.05</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">2 calendar months</th><td>141</td><td>103</td><td>22</td></tr>
+    <tr><th scope="row">4 calendar months</th><td>81</td><td>16</td><td>0</td></tr>
+    <tr><th scope="row">6 calendar months</th><td>58</td><td>0</td><td>0</td></tr>
+    <tr><th scope="row">8 calendar months (main window)</th><td>50</td><td>0</td><td>0</td></tr>
+    <tr><th scope="row">12 calendar months</th><td>35</td><td>0</td><td>0</td></tr>
+  </tbody>
+</table>
+<p>Each row uses the same 237 tracts, with adjustments applied separately for each window. Shorter
+  windows treat distant months as more independent, which led to more flags in this comparison. At
+  four months, for example, the smallest Holm-adjusted p-value was 0.081 (tract 204.01). The table
+  puts the observed KS gaps in context because the inference depends on how long months are assumed
+  to stay related. <em>Would a longer series of recorded arrivals make the results less sensitive to the window?</em></p>
+<p><a href="tract-ks-paired-inference.csv">Download the paired KS results for all 237 tracts (CSV)</a> ·
+  <a href="figures/all-tract-arrival-share-gaps.pdf">See all 237 ranked arrival-share gaps (PDF)</a> ·
+  <a href="https://github.com/mikaelskjonhaug/superplussenior/blob/main/data/cleaned/notebook/per_tract_kl_ks_results.csv">Full tract KS and KL results</a>.</p>
+
+<h2 id="limitations">Limitations</h2>
+<h3 id="map-limitations">Interactive maps and sidewalk records</h3>
+<p><strong>Walking access and income.</strong> Straight-line buffers around stops can overstate access where
+  hills or crossings lengthen the walk. Placing all block residents at one point also affects homes near
+  the buffer edge. Tract medians can hide income differences between households along the same corridor.
+  <a href="#fig1">Figure 1</a> and <a href="#fig5">Figure 5</a>.</p>
+<p><strong>Sidewalk records and service frequency.</strong> A 2014 width record covers a nearby street
+  segment. It may describe the wrong segment near an intersection, and it cannot describe the whole
+  walk to the stop. Unknown widths are more common at 10-minute-service stops (19.4% versus 15.6%).
+  Because unknowns stay in the denominator, a lower recorded share on both sides could reflect missing
+  records even with similar sidewalks.
+  <a href="#fig4">Figure 4</a>.</p>
+<p><strong>Annual schedule adherence.</strong> Tracts can have different months in the same annual estimate.
+  In 2022 the map used five to ten months per tract. Adherence can look too high if disrupted trips are
+  more likely to go unrecorded or lack usable scheduled times. <a href="#fig2">Figure 2</a>.</p>
+
+<h3>Comparisons across tracts</h3>
+<p><strong>Service quantity, poverty, and access.</strong> Figure 3 compares stop density, scheduled
+  frequency, and adherence. Riders’ waits also depend on gaps between buses. The weak poverty–adherence
+  association may reflect unmeasured factors such as congestion or route mix. Missing household data
+  also leave special-use destinations underrepresented. <a href="#fig3">Figure 3</a> and <a href="#fig6">Figure 6</a>.</p>
+<p><strong>Recorded and scheduled shares.</strong> A tract’s gap can reflect service delivery or reporting.
+  The shares also hide a systemwide drop if all tracts lose the same proportion of arrivals. Using one
+  agency feed for August through December 2022 may miss changes between timetables. A large average
+  KL can reflect a few unusual months, and KS flags depend on the bootstrap window.
+  <a href="#arrival-share-findings">Arrival-share findings</a>.</p>
+<p><strong>Ecological fallacy.</strong> Our results describe tracts, not individual riders. Riders in the
+  same tract can have different access and service, so tract patterns should not be read as
+  individual experiences.</p>
+
+<h3 id="ols-predictive-limitations">How well does OLS predict service?</h3>
+<p><strong>Income and poverty alone were poor predictors of bus service.</strong> Across the 236 tracts
+  used to fit the models, the two measures explained about 2% of the variation in both arrivals per stop
+  and schedule adherence. When we tested on groups of nearby tracts held out of training, OLS performed
+  about as well as guessing the average from the training tracts. We also tested nonlinear models with
+  those same two inputs. Their errors were larger than the average baseline’s.
+  <a href="https://github.com/mikaelskjonhaug/superplussenior/blob/main/scripts/validate_socioeconomic_predictions.py">Geographic validation code</a>.</p>
+<p>Adding the share of residents near 10-minute service raised the in-sample R² to 0.144 for
+  arrivals per stop and 0.033 for schedule adherence. On held-out tracts, the added coverage measure
+  cut arrival prediction error (RMSE) by about 6% compared with the training average. It gave no
+  consistent improvement for schedule adherence. These OLS models describe average associations and
+  have limited predictive value. Would route-level information about congestion or passenger demand
+  improve predictions in held-out tracts?
+  <a href="https://github.com/mikaelskjonhaug/superplussenior/blob/main/scripts/analyze_tract_ols.py">OLS fit and validation code</a>.</p>
+
+<h2 id="final-takeaway">Final Takeaway</h2>
+<p>Muni access and service quality vary across San Francisco’s census tracts. Tracts with more residents
+  near frequent stops had more recorded arrivals per stop, while coverage told us little about punctuality.
+  Higher-poverty tracts had slightly lower schedule adherence in the simple comparison. After accounting
+  for access, the income and poverty associations were uncertain, and those two measures alone predicted
+  both service outcomes poorly.</p>
+
+<h2 id="reproducibility">Reproducibility</h2>
+
+<h3>Repository organization</h3>
+<table>
+  <tr><th>Path</th><th>Contents</th></tr>
+  <tr><td><code>main.py</code></td><td>Single entry point: verifies the committed cleaned inputs, recreates the analysis outputs and maps, and runs the notebook.</td></tr>
+  <tr><td><code>data_cleaning/</code></td><td>Download and cleaning functions: <code>download_511_tract.py</code>, <code>clean_511.py</code>, <code>download_tract_acs.py</code>, <code>build_dataset.py</code>, <code>prepare_analysis.py</code>, <code>access_measures.py</code>.</td></tr>
+  <tr><td><code>analysis/</code></td><td>Interactive maps, robustness checks, and tract-level KS/KL analysis.</td></tr>
+  <tr><td><code>notebooks/</code></td><td>Analysis notebook (KL/KS comparisons, correlations, tract OLS models).</td></tr>
+  <tr><td><code>data/raw/</code></td><td>Compact monthly checkpoints, small source extracts, source checksums, and the saved ZIP sensitivity input. Large source archives are kept outside Git.</td></tr>
+  <tr><td><code>data/cleaned/</code></td><td>The committed tract-month dataset and prepared analysis inputs (the course template calls this <code>data/processed/</code>).</td></tr>
+  <tr><td><code>outputs/</code></td><td>Access-measure figures and the executed notebook (the notebook copy is not committed).</td></tr>
+  <tr><td><code>docs/</code></td><td>This website, including the published maps, figures, and tract KS results.</td></tr>
+  <tr><td><code>tests/</code></td><td>Unit tests, run by GitHub Actions on every push and pull request.</td></tr>
+</table>
+
+<h3>Install and run</h3>
+<pre>git clone https://github.com/mikaelskjonhaug/superplussenior.git
+cd superplussenior
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python main.py</pre>
+<p>In Windows PowerShell, activate the environment with <code>.venv\Scripts\Activate.ps1</code>.</p>
+<p><code>main.py</code> reproduces the analysis from the committed cleaned dataset and prepared inputs and
+needs no API key. Large 511, GTFS, and Census source bundles are not stored in Git. The cleaning scripts
+and audit document how those external sources produced the tract-month dataset. Downloading new 511
+months or running <code>python main.py --rebuild-data</code> requires a free 511 API key and separately
+downloaded source files; see the README.</p>
+<p>The 511 cleaner reads monthly archives in batches to fit large files in memory. It saves tract-month
+checkpoints so a raw-data run can resume without downloading finished months again. The checkpoints
+preserve monthly totals; reproducing individual early filter counts requires the original archives.
+New raw runs save those filter counts in <code>data/raw/transit_cleaning_audit/</code>.</p>
+
+<p><code>python main.py</code> rebuilds the paired, dependence-aware KS results, its sensitivity windows,
+and the descriptive KS/KL figures. The two commands below can rerun that portion separately.</p>
+<pre>python -m analysis.test_tract_ks_dependence
+python -m analysis.plot_tract_arrival_divergence</pre>
+
+<h3>Data</h3>
+<table>
+  <tr><th>Dataset</th><th>Used for</th></tr>
+  <tr><td><a href="https://511.org/open-data/transit">511 SF Bay historical Regional GTFS</a></td><td>Monthly schedules and observed arrivals, March 2022–September 2026</td></tr>
+  <tr><td><a href="https://www.census.gov/data/developers/data-sets/acs-5year.html">2024 ACS 5-year estimates</a></td><td>Tract population, median household income, poverty, income brackets</td></tr>
+  <tr><td><a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html">2024 Census TIGER/Line</a></td><td>Tract boundaries</td></tr>
+  <tr><td><a href="https://www.sfmta.com/reports/gtfs-transit-data">SFMTA GTFS</a></td><td>Reference stop inventory and weekday frequency (fall 2026)</td></tr>
+  <tr><td><a href="https://data.sfgov.org/Transportation/Sidewalk-Widths/4g86-grxu">DataSF Sidewalk Widths</a></td><td>Recorded sidewalk context near stops (2014)</td></tr>
+</table>
+
+<h2 id="ai-disclosure">AI disclosure</h2>
+<p>OpenAI Codex and Anthropic’s Claude assisted with parts of the Python analysis and plotting code and
+  with the website’s text and design. We also consulted them to check assumptions for the statistical analyses and to review which items on
+  the course submission checklist the website addressed.</p>
+
+<h2 id="references">References</h2>
+<ul class="refs">
+  <li>511 SF Bay. <a href="https://511.org/open-data/transit">Open transit data</a>.</li>
+  <li>SFMTA. <a href="https://www.sfmta.com/reports/gtfs-transit-data">GTFS transit data</a>.</li>
+  <li>U.S. Census Bureau. <a href="https://www.census.gov/data/developers/data-sets/acs-5year.html">ACS 5-year estimates (2024)</a>; <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html">TIGER/Line boundaries (2024)</a>; <a href="https://tigerweb.geo.census.gov/arcgis/rest/services/Census2020/tigerWMS_Census2020/MapServer/10">2020 Census blocks</a>.</li>
+  <li>DataSF. <a href="https://data.sfgov.org/Transportation/Sidewalk-Widths/4g86-grxu">Sidewalk Widths</a>.</li>
+  <li>Hand, D. J. (2020). <em>Dark Data: Why What You Don’t Know Matters</em>. Princeton University Press.</li>
+  <li>Politis, D. N., &amp; White, H. (2004). <a href="https://doi.org/10.1081/ETC-120028836">Automatic block-length selection for the dependent bootstrap</a>. <em>Econometric Reviews</em>, 23(1), 53–70; correction by Patton, Politis &amp; White (2009), <a href="https://doi.org/10.1080/07474930802459016">28(4), 372–375</a>.</li>
+  <li>Benjamini, Y., &amp; Hochberg, Y. (1995). <a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x">Controlling the false discovery rate</a>. <em>JRSS B</em>, 57(1), 289–300.</li>
+</ul>
+
+</main>
+</div>
+
+<script>
+  const links = [...document.querySelectorAll('nav.toc a')];
+  const targets = links.map(link => document.querySelector(link.getAttribute('href')));
+  function update() {
+    let current = 0;
+    targets.forEach((target, i) => { if (target.getBoundingClientRect().top < 120) current = i; });
+    links.forEach((link, i) => link.classList.toggle('active', i === current));
+  }
+  addEventListener('scroll', update, { passive: true });
+  update();
+
+  const toggle = document.querySelector('.theme-toggle');
+  const isDark = () => getComputedStyle(document.documentElement).colorScheme === 'dark';
+  const label = () => { toggle.textContent = isDark() ? '☀ Light mode' : '☾ Dark mode'; };
+  toggle.addEventListener('click', () => {
+    localStorage.theme = document.documentElement.dataset.theme = isDark() ? 'light' : 'dark';
+    label();
+  });
+  label();
+</script>
+</body>
+</html>
